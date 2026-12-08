@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a1a">
+<title>Clean</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1a1a;
+    --surface: #242424;
+    --surface2: #2e2e2e;
+    --border: #383838;
+    --text: #f0ece4;
+    --text-dim: #8a8478;
+    --text-muted: #5a5650;
+    --accent: #c8b89a;
+    --accent-dim: #7a6e5e;
+    --green: #7db87a;
+    --green-dim: #3a5238;
+    --red: #c87a7a;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HOME SCREEN ─── */
+  #home {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top, 20px) 0 env(safe-area-inset-bottom, 20px);
+  }
+
+  .home-header {
+    padding: 28px 24px 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .home-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+
+  .home-header .subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+  }
+
+  .sync-status {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .sync-status.ok { color: var(--green); }
+  .sync-status.error { color: var(--red); }
+
+  .settings-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 24px;
+    margin-bottom: 10px;
+    margin-top: 24px;
+  }
+
+  .list-cards {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .list-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    transition: background 0.15s, transform 0.1s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .list-card:active {
+    background: var(--surface2);
+    transform: scale(0.985);
+  }
+
+  .list-card.complete {
+    border-color: var(--green-dim);
+  }
+
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .list-card.complete .card-icon {
+    background: var(--green-dim);
+  }
+
+  .card-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    font-weight: 300;
+  }
+
+  .card-last-done {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .card-last-done.recent {
+    color: var(--green);
+  }
+
+  .card-avg-duration {
+    font-size: 11px;
+    color: var(--accent-dim);
+    margin-top: 2px;
+  }
+
+  .card-progress {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .progress-ring-wrap {
+    position: relative;
+    width: 36px;
+    height: 36px;
+  }
+
+  .progress-ring {
+    transform: rotate(-90deg);
+  }
+
+  .progress-ring-bg {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 3;
+  }
+
+  .progress-ring-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.4s ease;
+  }
+
+  .list-card.complete .progress-ring-fill {
+    stroke: var(--green);
+  }
+
+  .progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+
+  .chevron {
+    color: var(--text-muted);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* ─── CHECKLIST SCREEN ─── */
+  #checklist {
+    display: none;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .cl-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    padding: env(safe-area-inset-top, 16px) 20px 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .cl-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    cursor: pointer;
+    padding: 6px 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cl-title-row {
+    padding-bottom: 14px;
+  }
+
+  .cl-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+  }
+
+  .cl-progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    margin: 0 -20px;
+    position: relative;
+  }
+
+  .cl-progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .cl-progress-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    padding-bottom: 12px;
+    font-weight: 300;
+  }
+
+  .cl-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0 120px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .section-header {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 20px 20px 8px;
+  }
+
+  /* ─── SESSION HISTORY (inside checklist) ─── */
+  .history-summary {
+    padding: 10px 20px 6px;
+  }
+
+  .history-summary-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--accent-dim);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+  }
+
+  .history-list {
+    display: none;
+    margin-top: 10px;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .history-list.open {
+    display: flex;
+  }
+
+  .history-row {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+
+  .history-row:active {
+    opacity: 0.7;
+  }
+
+  .history-edit-hint {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 2px;
+  }
+
+  .btn-delete-entry {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 10px;
+    background: none;
+    border: none;
+    color: #e5484d;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .history-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .history-row-date {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .history-row-hours {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .history-row-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 300;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    padding: 0 16px;
+    margin-bottom: 2px;
+  }
+
+  .task-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    flex: 1;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.12s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .task-inner:active {
+    background: var(--surface2);
+  }
+
+  .task-inner.checked {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .task-check {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    margin-top: 1px;
+    background: transparent;
+  }
+
+  .task-inner.checked .task-check {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .checkmark {
+    display: none;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .task-inner.checked .checkmark {
+    display: block;
+  }
+
+  .task-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .task-label {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.4;
+    transition: color 0.2s;
+  }
+
+  .task-inner.checked .task-label {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-muted);
+  }
+
+  .task-note-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--accent-dim);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+  }
+
+  .task-note {
+    display: none;
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 300;
+    line-height: 1.55;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    border-left: 2px solid var(--accent-dim);
+  }
+
+  .task-note.open {
+    display: block;
+  }
+
+  /* ─── COMPLETION BANNER ─── */
+  .complete-banner {
+    display: none;
+    position: fixed;
+    bottom: env(safe-area-inset-bottom, 0);
+    left: 0; right: 0;
+    background: var(--green-dim);
+    border-top: 1px solid var(--green);
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    animation: slideUp 0.3s ease;
+  }
+
+  .complete-banner.visible {
+    display: block;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .complete-banner p {
+    font-size: 14px;
+    color: var(--green);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* ─── RESET CONFIRM ─── */
+  .reset-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 30;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .reset-overlay.visible {
+    display: flex;
+  }
+
+  .reset-sheet {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    padding: 24px 20px 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .reset-sheet h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+
+  .reset-sheet p {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .reset-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-confirm-reset {
+    background: #7a3030;
+    border: none;
+    color: #f0ece4;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .btn-cancel {
+    background: var(--surface2);
+    border: none;
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    width: 100%;
+  }
+
+  /* ─── SETTINGS / DURATION SHEETS ─── */
+  .settings-overlay, .duration-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 30;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .settings-overlay.visible, .duration-overlay.visible {
+    display: flex;
+  }
+
+  .settings-sheet, .duration-sheet {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    padding: 24px 20px 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .settings-sheet h3, .duration-sheet h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+
+  .settings-sheet p, .duration-sheet p {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    margin-top: 14px;
+  }
+
+  .field-label:first-of-type { margin-top: 0; }
+
+  .field-input, .field-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    outline: none;
+  }
+
+  .field-input:focus, .field-textarea:focus {
+    border-color: var(--accent-dim);
+  }
+
+  .field-textarea {
+    resize: none;
+    min-height: 70px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .sheet-status {
+    font-size: 12px;
+    margin-top: 10px;
+    color: var(--text-muted);
+  }
+
+  .sheet-status.ok { color: var(--green); }
+  .sheet-status.error { color: var(--red); }
+
+  .sheet-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn-primary {
+    background: var(--accent-dim);
+    border: none;
+    color: #1a1a1a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .btn-secondary {
+    background: var(--surface2);
+    border: none;
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    width: 100%;
+  }
+
+  /* Scrollbar hide */
+  .cl-body::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div id="home">
+  <div class="home-header">
+    <div>
+      <h1>Clean</h1>
+      <p class="subtitle">Tap a checklist to start a session</p>
+      <p class="sync-status" id="sync-status">Not synced</p>
+    </div>
+    <button class="settings-btn" onclick="showSettingsSheet()" aria-label="Settings">⚙</button>
+  </div>
+
+  <div class="section-label">Weekly</div>
+  <div class="list-cards" id="weekly-cards"></div>
+
+  <div class="section-label">Every 8 weeks</div>
+  <div class="list-cards" id="eightweek-cards"></div>
+
+  <div class="section-label">Quarterly</div>
+  <div class="list-cards" id="quarterly-cards"></div>
+
+  <div class="section-label">Semi-annual</div>
+  <div class="list-cards" id="semiannual-cards"></div>
+</div>
+
+<!-- ══════════════ CHECKLIST ══════════════ -->
+<div id="checklist">
+  <div class="cl-header">
+    <div class="cl-nav">
+      <button class="back-btn" onclick="goHome()">
+        <span>←</span> All Lists
+      </button>
+    </div>
+    <div class="cl-title-row">
+      <div class="cl-title" id="cl-title"></div>
+      <div class="cl-progress-label" id="cl-progress-label"></div>
+    </div>
+    <div class="cl-progress-bar-wrap">
+      <div class="cl-progress-bar" id="cl-progress-bar"></div>
+    </div>
+  </div>
+  <div class="cl-body" id="cl-body"></div>
+</div>
+
+<!-- Complete banner -->
+<div class="complete-banner" id="complete-banner">
+  <p>✓ All done!</p>
+  <button class="reset-btn" onclick="showResetSheet()">Reset checklist</button>
+</div>
+
+<!-- Reset confirm sheet -->
+<div class="reset-overlay" id="reset-overlay" onclick="hideResetSheet(event)">
+  <div class="reset-sheet">
+    <h3>Reset checklist?</h3>
+    <p>This will clear all checkmarks for this list. Your "last done" date and session history will stay recorded.</p>
+    <div class="reset-actions">
+      <button class="btn-confirm-reset" onclick="confirmReset()">Yes, reset</button>
+      <button class="btn-cancel" onclick="hideResetSheet()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings sheet (GitHub sync) -->
+<div class="settings-overlay" id="settings-overlay" onclick="hideSettingsSheet(event)">
+  <div class="settings-sheet">
+    <h3>GitHub Sync</h3>
+    <p>Syncs your cleaning history to a private repo (atmpkins-alt/cleaner-data) so it's not stuck on one device.</p>
+    <div class="field-label">Personal Access Token</div>
+    <input type="password" class="field-input" id="gh-token-input" placeholder="ghp_...">
+    <div class="sheet-status" id="gh-status">Not connected</div>
+    <div class="sheet-actions">
+      <button class="btn-primary" onclick="saveGitHubToken()">Save &amp; Test Connection</button>
+      <button class="btn-secondary" onclick="hideSettingsSheet()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Duration / notes sheet -->
+<div class="duration-overlay" id="duration-overlay">
+  <div class="duration-sheet">
+    <h3 id="duration-sheet-title">Nice work!</h3>
+    <p>Want to log how long that took? Totally optional — helps you see if you're chunking sessions small enough.</p>
+    <div class="field-label">Hours</div>
+    <input type="number" class="field-input" id="duration-hours-input" step="0.25" min="0" placeholder="e.g. 1.5">
+    <div class="field-label">Notes</div>
+    <textarea class="field-textarea" id="duration-note-input" placeholder="Anything worth remembering — skipped a step, ran out of time, etc."></textarea>
+    <div class="sheet-actions">
+      <button class="btn-primary" onclick="saveDurationEntry()">Save</button>
+      <button class="btn-secondary" onclick="skipDurationEntry()">Skip</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit past session sheet -->
+<div class="duration-overlay" id="edit-entry-overlay">
+  <div class="duration-sheet">
+    <h3 id="edit-entry-title">Edit session</h3>
+    <p>Fix the time or note for this session. Leave hours blank if you didn't time it.</p>
+    <div class="field-label">Hours</div>
+    <input type="number" class="field-input" id="edit-entry-hours" step="0.25" min="0" placeholder="e.g. 1.5">
+    <div class="field-label">Notes</div>
+    <textarea class="field-textarea" id="edit-entry-note"></textarea>
+    <div class="sheet-actions">
+      <button class="btn-primary" onclick="saveEditedEntry()">Save</button>
+      <button class="btn-secondary" onclick="hideEditEntrySheet()">Cancel</button>
+    </div>
+    <button class="btn-delete-entry" id="edit-entry-delete" onclick="deleteEditedEntry()">Delete this session</button>
+  </div>
+</div>
+
+<script>
+// ══════════════ DATA ══════════════
+
+const LISTS = [
+  {
+    id: 'bathroom',
+    title: 'Bathroom',
+    icon: '🚿',
+    tier: 'weekly',
+    tasks: [
+      { label: 'Spray shower with foaming bubbles' },
+      { label: 'Main bath — spray bathtub' },
+      { label: 'Dust and clean light fixtures' },
+      { label: 'Clean mirrors' },
+      { label: 'Clean towel racks' },
+      { label: 'Wipe down and disinfect cabinets if needed' },
+      { label: 'Clean shower tile', note: 'Use the Hoto wand on the grout lines first. Then wipe the tile faces with the flat mop. Rinse at the end.' },
+      { label: 'Main bath — clean shower doors', note: 'Use bubble spray on doors to get soap scum, then use Windex on the shower doors. Windex on outside too.' },
+      { label: 'Main bath — clean tub and any soot', note: 'Use the flat mop.' },
+      { label: 'Wipe down walls for water streaks if needed', note: 'Can use vinegar/water solution.' },
+      { label: 'Put cleaner in toilets and spray the outside and surrounding areas', note: 'Do both toilets, including the other one. The cleaner sits while you do the counters and sinks.' },
+      { label: 'Clean counters and sinks' },
+      { label: 'Clean inside and out of toilet and surrounding areas', note: 'Also clean inside of other toilet.' },
+      { label: 'Empty and wipe down trash can' },
+    ]
+  },
+  {
+    id: 'kitchen-light',
+    title: 'Kitchen — Light',
+    icon: '🍳',
+    tier: 'weekly',
+    tasks: [
+      { section: 'Start' },
+      { label: 'Put 50/50 mix of vinegar and water in the microwave and microwave for 5 minutes' },
+      { label: 'Dust books' },
+      { label: 'Clean hood range' },
+      { label: 'Clean microwave inside and outside' },
+      { label: 'Wipe down fridge front' },
+      { section: 'Left section' },
+      { label: 'Clean small items (toaster, coffee maker, etc.)' },
+      { label: 'Clean appliance exteriors' },
+      { label: 'Clean countertops and backsplash', note: 'Remove all items first.' },
+      { section: 'Stove' },
+      { label: 'Clean stove top and wipe down front', note: 'Wipe down knobs, clean grates if needed.' },
+      { section: 'Center section' },
+      { label: 'Clean small items (toaster, coffee maker, etc.)' },
+      { label: 'Clean appliance exteriors' },
+      { label: 'Clean countertops and backsplash', note: 'Remove all items first.' },
+      { section: 'Right section' },
+      { label: 'Clean small items (toaster, coffee maker, etc.)' },
+      { label: 'Clean appliance exteriors' },
+      { label: 'Clean countertops and backsplash', note: 'Remove all items first.' },
+      { section: 'Finish' },
+      { label: 'Clean island' },
+      { label: 'Clean cutting board and oil if needed' },
+      { label: 'Clean sink' },
+      { label: 'Wipe down dishwasher and check interior filter' },
+      { label: 'Empty and wipe down trash can' },
+      { label: 'Wipe down wall next to trash can' },
+      { label: 'Replace towels as needed' },
+    ]
+  },
+  {
+    id: 'dusting',
+    title: 'Dusting & Wet Wipe',
+    icon: '🧹',
+    tier: 'weekly',
+    tasks: [
+      { section: 'General' },
+      { label: 'Dust air filters and wash the interior pre-filters' },
+      { label: 'Artwork tops', note: 'Use plush attachment.' },
+      { label: 'Lamps and light fixtures including bases', note: 'Dust only.' },
+      { label: 'All bookshelves', note: 'Dust only.' },
+      { label: 'Dust the plants', note: 'Use floofy attachment.' },
+      { label: 'Wooden furniture arms — wet wipe too' },
+      { label: 'All doorknobs, furniture handles, and light switches' },
+      { section: 'Living Room, Dining Room & Hallway' },
+      { label: 'Fireplace mantle items as needed' },
+      { label: 'Fireplace mantle', note: 'Remove all items first.' },
+      { label: 'Fireplace cover grooves' },
+      { label: 'Dust the TV and TV frame' },
+      { label: 'Wine cart items as needed + wine cart' },
+      { label: 'Hallway table' },
+      { label: 'Table behind couch' },
+      { label: 'Table by the fireplace' },
+      { label: 'White table by the couch' },
+      { label: 'Dining table' },
+      { label: 'Living room ledge', note: 'Sweep then spray clean or mop.' },
+      { section: 'Office' },
+      { label: 'Office fireplace' },
+      { label: 'Desk' },
+      { label: 'Two tables by the window' },
+      { section: 'Guest Bedroom' },
+      { label: 'Dust ladder' },
+      { label: 'TV stand in guest bedroom + TV' },
+      { label: 'Piano', note: 'Use flat attachment for under music stand.' },
+      { label: 'Coffee table in the guest bedroom' },
+      { label: 'Side tables' },
+      { label: 'Empty garbage' },
+      { section: 'Bedroom' },
+      { label: 'Dust ladder' },
+      { label: 'Bedroom dresser' },
+      { label: 'Side table' },
+      { label: 'Bed' },
+    ]
+  },
+  {
+    id: 'mopping',
+    title: 'Mopping',
+    icon: '🪣',
+    tier: 'weekly',
+    tasks: [
+      { label: 'Run Roborock mop' },
+      { label: 'Use flat mop for any areas the Roborock can\'t reach' },
+      { label: 'Use flat mop on bathroom walls as needed' },
+    ]
+  },
+  {
+    id: 'kitchen-deep',
+    title: 'Kitchen — Deep Clean',
+    icon: '🧽',
+    tier: 'quarterly',
+    tasks: [
+      { label: 'Clean inside oven' },
+      { label: 'Clean dishwasher filter' },
+      { label: 'Clean dishwasher interior and hood range filters with vinegar cycle' },
+      { label: 'Descale coffee maker' },
+      { label: 'Clean inside refrigerator', note: 'Remove expired food. Clean shelves and drawers as needed.' },
+      { label: 'Wipe down cabinets' },
+      { label: 'Wipe cabinet handles' },
+    ]
+  },
+  {
+    id: 'quarterly',
+    title: 'Quarterly Deep Clean',
+    icon: '✨',
+    tier: 'quarterly',
+    tasks: [
+      { label: 'Remove cobwebs' },
+      { label: 'Dust and wet wipe blinds', note: 'Turn blinds so the dirty side faces down. Use the flat mop held vertically, going side to side across the blinds — faster than wiping individual slats.' },
+      { label: 'Dust window frames and wet wipe window sills' },
+      { label: 'Clean each window interior', note: 'Use Windex and the mop.' },
+      { label: 'Windex mirrors not in bathrooms' },
+      { label: 'Wet wipe doors and door frames', note: 'Don\'t miss the tops and grooves. Wet wipe the insulation insert on the front door.' },
+      { label: 'Clean all candleholders', note: 'Use water for glass ones.' },
+      { label: 'Clean speakerphone in the hallway' },
+      { label: 'Vacuum under couch cushions / vacuum furniture if needed', note: 'Every 3 months or so.' },
+      { label: 'Vacuum or spot clean furniture if needed' },
+      { label: 'Use magic eraser on scuffs on walls or baseboards' },
+      { label: 'Dust and wet wipe baseboards', note: 'Use mop.' },
+      { label: 'Clean exterior windows if needed', note: 'Clean ones you can reach — atrium for example.' },
+    ]
+  },
+  {
+    id: 'washer',
+    title: 'Clean Laundry Machines',
+    icon: '🫧',
+    tier: 'eightweek',
+    tasks: [
+      { label: 'Drain washer filter' },
+      { label: 'Clean washer and dryer tubs' },
+      { label: 'Vacuum lint trap' },
+      { label: 'Clean lint trap and wash it' },
+    ]
+  },
+  {
+    id: 'rugs-upholstery',
+    title: 'Rug & Upholstery Cleaning',
+    icon: '🛋️',
+    tier: 'quarterly',
+    tasks: [
+      { label: 'Clean furniture as needed' },
+      { label: 'Clean rugs', note: 'Use the carpet cleaner. Lift each rug off its rubber mat and let both dry separately. Wipe the floor under the mat. Finish with a slow dry pass to pull out extra water. Replace any mat that crumbles or leaves residue.' },
+    ]
+  },
+  {
+    id: 'couch-pillows-blankets',
+    title: 'Clean Couch Pillows & Blankets',
+    icon: '🧺',
+    tier: 'quarterly',
+    tasks: [
+      { label: 'Wash all couch pillows' },
+      { label: 'Wash all couch blankets' },
+    ]
+  },
+  {
+    id: 'car',
+    title: 'Car',
+    icon: '🚗',
+    tier: 'quarterly',
+    tasks: [
+      { label: 'Get car washed and vacuum it at Shine-and-Seal' },
+      { label: 'Remove floor mats, cupholder inserts, and other removable items, and handwash them at home', note: 'Do these first so they dry while you do the rest.' },
+      { label: 'Upholstery cleaning as needed', note: 'Wettest job, so do it early to give it time to dry.' },
+      { label: 'Clean air vents' },
+      { label: 'Use cleaner on all plastic surfaces' },
+      { label: 'Use cleaner on all door openings and doors' },
+      { label: 'Clean odometer area', note: 'Use a microfiber cloth and screen-safe cleaner. No Windex: the ammonia can cloud clear plastic and damage touchscreens.' },
+      { label: 'Clean the trunk' },
+      { label: 'Clean wheels', note: 'Use separate cloths so brake dust stays out of the car.' },
+      { label: 'Clean window exteriors, interiors, mirrors, and sun roof', note: 'If the windows are tinted on the inside, use an ammonia-free glass cleaner there.' },
+      { label: 'Put mats and removable items back in once dry' },
+    ]
+  },
+  {
+    id: 'curtains',
+    title: 'Curtains',
+    icon: '🪟',
+    tier: 'semiannual',
+    tasks: [
+      { label: 'Remove all curtains, launder them, and reinstall them' },
+    ]
+  },
+  {
+    id: 'outside-windows',
+    title: 'Outside Windows',
+    icon: '🧼',
+    tier: 'semiannual',
+    tasks: [
+      { label: 'Use the telescopic window cleaner to clean all window exteriors', note: 'Bring a bucket.' },
+    ]
+  }
+];
+
+// ══════════════ STATE ══════════════
+
+let state = {}; // { listId: { checked: {taskIndex: bool}, lastDone: 'YYYY-MM-DD', history: [{date, hours, note}] } }
+let currentListId = null;
+let pendingDurationList = null;
+
+// Safe storage wrapper — falls back to in-memory if localStorage is unavailable
+const store = (() => {
+  let mem = {};
+  let hasLS = false;
+  try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); hasLS = true; } catch(e) {}
+  return {
+    get(k) {
+      if (hasLS) { try { return localStorage.getItem(k); } catch(e) {} }
+      return (mem[k] !== undefined) ? mem[k] : null;
+    },
+    set(k, v) {
+      if (hasLS) { try { localStorage.setItem(k, v); return; } catch(e) {} }
+      mem[k] = v;
+    }
+  };
+})();
+
+function loadState() {
+  try {
+    state = JSON.parse(store.get('clean-app-v1') || '{}');
+  } catch(e) { state = {}; }
+}
+
+function saveState() {
+  try {
+    store.set('clean-app-v1', JSON.stringify(state));
+  } catch(e) {}
+}
+
+function getListState(id) {
+  if (!state[id]) state[id] = { checked: {}, lastDone: null, history: [] };
+  if (!state[id].history) state[id].history = [];
+  return state[id];
+}
+
+// ══════════════ HOME RENDER ══════════════
+
+function renderHome() {
+  ['weekly', 'eightweek', 'quarterly', 'semiannual'].forEach(tier => {
+    const container = document.getElementById(tier + '-cards');
+    container.innerHTML = '';
+    LISTS.filter(l => l.tier === tier).forEach(list => {
+      container.appendChild(makeCard(list));
+    });
+  });
+}
+
+function makeCard(list) {
+  const ls = getListState(list.id);
+  const tasks = list.tasks.filter(t => !t.section);
+  const total = tasks.length;
+  const done = Object.values(ls.checked).filter(Boolean).length;
+  const pct = total ? done / total : 0;
+  const complete = done === total && total > 0;
+
+  const card = document.createElement('div');
+  card.className = 'list-card' + (complete ? ' complete' : '');
+  card.onclick = () => openList(list.id);
+
+  // Progress ring
+  const r = 14, circ = 2 * Math.PI * r;
+  const offset = circ * (1 - pct);
+
+  const lastDoneStr = ls.lastDone
+    ? formatLastDone(ls.lastDone)
+    : 'Never run';
+
+  const recentClass = isRecent(ls.lastDone) ? 'recent' : '';
+
+  const avgInfo = avgDuration(ls);
+  const avgHTML = avgInfo
+    ? `<div class="card-avg-duration">avg ${avgInfo.avg.toFixed(1)}h (last ${avgInfo.count})</div>`
+    : '';
+
+  card.innerHTML = `
+    <div class="card-icon">${list.icon}</div>
+    <div class="card-info">
+      <div class="card-title">${list.title}</div>
+      <div class="card-meta">${total} ${total === 1 ? 'task' : 'tasks'}</div>
+      <div class="card-last-done ${recentClass}">${lastDoneStr}</div>
+      ${avgHTML}
+    </div>
+    <div class="card-progress">
+      <div class="progress-ring-wrap">
+        <svg class="progress-ring" width="36" height="36" viewBox="0 0 36 36">
+          <circle class="progress-ring-bg" cx="18" cy="18" r="${r}"/>
+          <circle class="progress-ring-fill" cx="18" cy="18" r="${r}"
+            stroke-dasharray="${circ}"
+            stroke-dashoffset="${offset}"/>
+        </svg>
+        <div class="progress-text">${done}/${total}</div>
+      </div>
+    </div>
+    <div class="chevron">›</div>
+  `;
+  return card;
+}
+
+function avgDuration(ls) {
+  const withHours = (ls.history || []).filter(h => h.hours != null);
+  if (!withHours.length) return null;
+  const recent = withHours.slice(-4);
+  const avg = recent.reduce((s,h) => s + h.hours, 0) / recent.length;
+  return { avg, count: recent.length };
+}
+
+function formatLastDone(dateStr) {
+  if (!dateStr) return 'Never run';
+  const d = new Date(dateStr);
+  const now = new Date();
+  const diffDays = Math.floor((now - d) / 86400000);
+  if (diffDays === 0) return 'Done today';
+  if (diffDays === 1) return 'Done yesterday';
+  if (diffDays < 7) return `Done ${diffDays} days ago`;
+  if (diffDays < 14) return 'Done last week';
+  if (diffDays < 30) return `Done ${Math.floor(diffDays/7)} weeks ago`;
+  if (diffDays < 60) return 'Done last month';
+  return `Done ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+}
+
+function formatShortDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function isRecent(dateStr) {
+  if (!dateStr) return false;
+  const diffDays = Math.floor((new Date() - new Date(dateStr)) / 86400000);
+  return diffDays <= 7;
+}
+
+// ══════════════ CHECKLIST RENDER ══════════════
+
+function openList(id) {
+  currentListId = id;
+  const list = LISTS.find(l => l.id === id);
+  const ls = getListState(id);
+
+  document.getElementById('cl-title').textContent = list.title;
+  document.getElementById('home').style.display = 'none';
+  const cl = document.getElementById('checklist');
+  cl.style.display = 'flex';
+
+  renderChecklist(list, ls);
+  updateProgress(list, ls);
+  window.scrollTo(0,0);
+  cl.querySelector('.cl-body').scrollTo(0,0);
+}
+
+function renderChecklist(list, ls) {
+  const body = document.getElementById('cl-body');
+  body.innerHTML = '';
+
+  const histSection = buildHistorySummary(list, ls);
+  if (histSection) body.appendChild(histSection);
+
+  let taskIndex = 0;
+  list.tasks.forEach(task => {
+    if (task.section) {
+      const sh = document.createElement('div');
+      sh.className = 'section-header';
+      sh.textContent = task.section;
+      body.appendChild(sh);
+      return;
+    }
+
+    const idx = taskIndex++;
+    const checked = !!ls.checked[idx];
+
+    const item = document.createElement('div');
+    item.className = 'task-item';
+
+    const inner = document.createElement('div');
+    inner.className = 'task-inner' + (checked ? ' checked' : '');
+    inner.dataset.idx = idx;
+    inner.onclick = () => toggleTask(idx, inner, list, ls);
+
+    let noteHTML = '';
+    if (task.note) {
+      noteHTML = `
+        <div class="task-note-toggle" onclick="toggleNote(event, this)">
+          <span class="note-arrow">▸</span> Note
+        </div>
+        <div class="task-note">${task.note}</div>
+      `;
+    }
+
+    inner.innerHTML = `
+      <div class="task-check"><span class="checkmark">✓</span></div>
+      <div class="task-content">
+        <div class="task-label">${task.label}</div>
+        ${noteHTML}
+      </div>
+    `;
+
+    item.appendChild(inner);
+    body.appendChild(item);
+  });
+
+  updateCompleteBanner(list, ls);
+}
+
+function buildHistorySummary(list, ls) {
+  const entries = (ls.history || []).slice(-5).reverse();
+  if (!entries.length) return null;
+
+  const withHours = entries.filter(e => e.hours != null);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'history-summary';
+
+  const toggle = document.createElement('div');
+  toggle.className = 'history-summary-toggle';
+
+  const arrow = document.createElement('span');
+  arrow.className = 'note-arrow';
+  arrow.textContent = '▸';
+
+  const label = document.createElement('span');
+  const avgText = withHours.length
+    ? `avg ${(withHours.reduce((s,e)=>s+e.hours,0)/withHours.length).toFixed(1)}h over last ${withHours.length}`
+    : 'no times logged yet';
+  label.textContent = `Recent sessions — ${avgText}`;
+
+  toggle.appendChild(arrow);
+  toggle.appendChild(label);
+
+  const historyListEl = document.createElement('div');
+  historyListEl.className = 'history-list';
+
+  const fullLength = (ls.history || []).length;
+
+  entries.forEach((e, i) => {
+    const row = document.createElement('div');
+    row.className = 'history-row';
+    // entries are the last 5, newest first, so map back to the real index
+    const realIndex = fullLength - 1 - i;
+    row.onclick = () => showEditEntrySheet(list, realIndex);
+
+    const top = document.createElement('div');
+    top.className = 'history-row-top';
+
+    const date = document.createElement('div');
+    date.className = 'history-row-date';
+    date.textContent = formatShortDate(e.date);
+    top.appendChild(date);
+
+    const hrs = document.createElement('div');
+    hrs.className = 'history-row-hours';
+    hrs.textContent = e.hours != null ? `${e.hours}h` : 'no time logged';
+    top.appendChild(hrs);
+
+    row.appendChild(top);
+
+    if (e.note) {
+      const note = document.createElement('div');
+      note.className = 'history-row-note';
+      note.textContent = e.note;
+      row.appendChild(note);
+    }
+
+    historyListEl.appendChild(row);
+  });
+
+  const hint = document.createElement('div');
+  hint.className = 'history-edit-hint';
+  hint.textContent = 'Tap a session to edit or delete it';
+  historyListEl.appendChild(hint);
+
+  toggle.onclick = () => {
+    historyListEl.classList.toggle('open');
+    arrow.textContent = historyListEl.classList.contains('open') ? '▾' : '▸';
+  };
+
+  wrap.appendChild(toggle);
+  wrap.appendChild(historyListEl);
+  return wrap;
+}
+
+function toggleTask(idx, inner, list, ls) {
+  const tasks = list.tasks.filter(t => !t.section);
+  const wasComplete = tasks.length > 0 && Object.values(ls.checked).filter(Boolean).length === tasks.length;
+
+  ls.checked[idx] = !ls.checked[idx];
+  inner.classList.toggle('checked', ls.checked[idx]);
+
+  const doneCount = Object.values(ls.checked).filter(Boolean).length;
+  const isComplete = tasks.length > 0 && doneCount === tasks.length;
+
+  // If completing, record lastDone
+  if (isComplete && !wasComplete) {
+    ls.lastDone = new Date().toISOString().split('T')[0];
+  }
+
+  saveState();
+  scheduleSync();
+  updateProgress(list, ls);
+  updateCompleteBanner(list, ls);
+
+  if (isComplete && !wasComplete) {
+    showDurationSheet(list);
+  }
+}
+
+function toggleNote(e, el) {
+  e.stopPropagation();
+  const note = el.nextElementSibling;
+  const arrow = el.querySelector('.note-arrow');
+  note.classList.toggle('open');
+  arrow.textContent = note.classList.contains('open') ? '▾' : '▸';
+}
+
+function updateProgress(list, ls) {
+  const tasks = list.tasks.filter(t => !t.section);
+  const total = tasks.length;
+  const done = Object.values(ls.checked).filter(Boolean).length;
+  const pct = total ? (done / total) * 100 : 0;
+
+  document.getElementById('cl-progress-bar').style.width = pct + '%';
+  document.getElementById('cl-progress-label').textContent = `${done} of ${total} complete`;
+}
+
+function updateCompleteBanner(list, ls) {
+  const tasks = list.tasks.filter(t => !t.section);
+  const total = tasks.length;
+  const done = Object.values(ls.checked).filter(Boolean).length;
+  const banner = document.getElementById('complete-banner');
+  banner.classList.toggle('visible', done === total && total > 0);
+}
+
+// ══════════════ DURATION / NOTES SHEET ══════════════
+
+function showDurationSheet(list) {
+  pendingDurationList = list;
+  document.getElementById('duration-sheet-title').textContent = `${list.title} — nice work!`;
+  document.getElementById('duration-hours-input').value = '';
+  document.getElementById('duration-note-input').value = '';
+  document.getElementById('duration-overlay').classList.add('visible');
+}
+
+function hideDurationSheet() {
+  document.getElementById('duration-overlay').classList.remove('visible');
+  pendingDurationList = null;
+}
+
+function saveDurationEntry() {
+  const list = pendingDurationList;
+  if (!list) { hideDurationSheet(); return; }
+  const ls = getListState(list.id);
+  const hoursVal = document.getElementById('duration-hours-input').value;
+  const noteVal = document.getElementById('duration-note-input').value.trim();
+  const hours = hoursVal !== '' ? parseFloat(hoursVal) : null;
+
+  ls.history.push({
+    date: ls.lastDone,
+    hours: (hours != null && !isNaN(hours)) ? hours : null,
+    note: noteVal || null
+  });
+
+  saveState();
+  scheduleSync();
+  hideDurationSheet();
+  renderHome();
+  if (currentListId === list.id) {
+    renderChecklist(list, ls);
+    updateProgress(list, ls);
+  }
+}
+
+// ══════════════ EDIT PAST SESSION ══════════════
+
+let pendingEdit = null;
+
+function showEditEntrySheet(list, index) {
+  const ls = getListState(list.id);
+  const entry = (ls.history || [])[index];
+  if (!entry) return;
+  pendingEdit = { list, index };
+  document.getElementById('edit-entry-title').textContent = `${list.title} — ${formatShortDate(entry.date)}`;
+  document.getElementById('edit-entry-hours').value = entry.hours != null ? entry.hours : '';
+  document.getElementById('edit-entry-note').value = entry.note || '';
+  const delBtn = document.getElementById('edit-entry-delete');
+  delBtn.textContent = 'Delete this session';
+  delBtn.dataset.confirm = '';
+  document.getElementById('edit-entry-overlay').classList.add('visible');
+}
+
+function hideEditEntrySheet() {
+  document.getElementById('edit-entry-overlay').classList.remove('visible');
+  pendingEdit = null;
+}
+
+function refreshAfterEdit(list, ls) {
+  saveState();
+  scheduleSync();
+  hideEditEntrySheet();
+  renderHome();
+  if (currentListId === list.id) {
+    renderChecklist(list, ls);
+    updateProgress(list, ls);
+  }
+}
+
+function saveEditedEntry() {
+  if (!pendingEdit) { hideEditEntrySheet(); return; }
+  const { list, index } = pendingEdit;
+  const ls = getListState(list.id);
+  const entry = ls.history[index];
+  if (!entry) { hideEditEntrySheet(); return; }
+  const hoursVal = document.getElementById('edit-entry-hours').value;
+  const noteVal = document.getElementById('edit-entry-note').value.trim();
+  const hours = hoursVal !== '' ? parseFloat(hoursVal) : null;
+  entry.hours = (hours != null && !isNaN(hours)) ? hours : null;
+  entry.note = noteVal || null;
+  refreshAfterEdit(list, ls);
+}
+
+function deleteEditedEntry() {
+  if (!pendingEdit) { hideEditEntrySheet(); return; }
+  const delBtn = document.getElementById('edit-entry-delete');
+  // Two taps to delete, so a stray tap can't remove a session
+  if (delBtn.dataset.confirm !== 'yes') {
+    delBtn.dataset.confirm = 'yes';
+    delBtn.textContent = 'Tap again to delete';
+    return;
+  }
+  const { list, index } = pendingEdit;
+  const ls = getListState(list.id);
+  ls.history.splice(index, 1);
+  refreshAfterEdit(list, ls);
+}
+
+function skipDurationEntry() {
+  const list = pendingDurationList;
+  if (!list) { hideDurationSheet(); return; }
+  const ls = getListState(list.id);
+
+  ls.history.push({ date: ls.lastDone, hours: null, note: null });
+
+  saveState();
+  scheduleSync();
+  hideDurationSheet();
+  renderHome();
+  if (currentListId === list.id) {
+    renderChecklist(list, ls);
+    updateProgress(list, ls);
+  }
+}
+
+// ══════════════ RESET ══════════════
+
+function showResetSheet() {
+  document.getElementById('reset-overlay').classList.add('visible');
+}
+
+function hideResetSheet(e) {
+  if (!e || e.target === document.getElementById('reset-overlay')) {
+    document.getElementById('reset-overlay').classList.remove('visible');
+  }
+}
+
+function confirmReset() {
+  if (!currentListId) return;
+  const ls = getListState(currentListId);
+  ls.checked = {};
+  saveState();
+  scheduleSync();
+  hideResetSheet();
+
+  const list = LISTS.find(l => l.id === currentListId);
+  renderChecklist(list, ls);
+  updateProgress(list, ls);
+}
+
+// ══════════════ GITHUB SYNC ══════════════
+// Cleaning history + durations sync to a private repo (atmpkins-alt/cleaner-data),
+// separate from the public repo that hosts this app. Uses a personal access token
+// entered by the user in the Settings sheet — never hardcoded here.
+
+const GH_OWNER = 'atmpkins-alt';
+const GH_REPO = 'cleaner-data';
+const GH_PATH = 'cleaning-data.json';
+const GH_TOKEN_KEY = 'clean-app-gh-token';
+
+let syncTimer = null;
+
+function getGitHubToken() {
+  return store.get(GH_TOKEN_KEY) || '';
+}
+
+function setGitHubToken(token) {
+  store.set(GH_TOKEN_KEY, token);
+}
+
+function scheduleSync() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(saveToGitHub, 1500);
+}
+
+async function ghRequest(method, body) {
+  const token = getGitHubToken();
+  if (!token) return { ok: false, status: 0 };
+  const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_PATH}`;
+  const opts = {
+    method,
+    headers: {
+      'Authorization': `token ${token}`,
+      'Accept': 'application/vnd.github+json'
+    }
+  };
+  if (body) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  try {
+    return await fetch(url, opts);
+  } catch (e) {
+    return { ok: false, status: -1 };
+  }
+}
+
+async function loadFromGitHub() {
+  const token = getGitHubToken();
+  if (!token) { setSyncStatus('no-token'); return; }
+  setSyncStatus('syncing');
+  const res = await ghRequest('GET');
+  if (res && res.ok) {
+    try {
+      const data = await res.json();
+      const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
+      const remote = JSON.parse(decoded);
+      state = remote || {};
+      saveState();
+      renderHome();
+      if (currentListId) {
+        const list = LISTS.find(l => l.id === currentListId);
+        const ls = getListState(currentListId);
+        renderChecklist(list, ls);
+        updateProgress(list, ls);
+      }
+      setSyncStatus('ok');
+    } catch (e) {
+      setSyncStatus('error');
+    }
+  } else if (res && res.status === 404) {
+    // Either no remote file yet (created on first save) or no access to the repo.
+    setSyncStatus(await canWriteRepo() ? 'ok' : 'error');
+  } else {
+    setSyncStatus('error');
+  }
+}
+
+async function saveToGitHub() {
+  const token = getGitHubToken();
+  if (!token) return;
+  setSyncStatus('syncing');
+
+  let sha = null;
+  const getRes = await ghRequest('GET');
+  if (getRes && getRes.ok) {
+    try {
+      const getData = await getRes.json();
+      sha = getData.sha;
+    } catch(e) {}
+  }
+
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(state, null, 2))));
+  const body = {
+    message: `Update cleaning data — ${new Date().toISOString()}`,
+    content
+  };
+  if (sha) body.sha = sha;
+
+  const putRes = await ghRequest('PUT', body);
+  setSyncStatus(putRes && putRes.ok ? 'ok' : 'error');
+}
+
+// Checks that the token can actually see and write to the data repo.
+// GitHub answers 404 both for "file not made yet" and "token can't see this
+// private repo", so the file check alone can't tell them apart.
+async function canWriteRepo() {
+  const token = getGitHubToken();
+  if (!token) return false;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`, {
+      headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!res.ok) return false;
+    const repo = await res.json();
+    return !!(repo.permissions && repo.permissions.push);
+  } catch (e) {
+    return false;
+  }
+}
+
+async function testGitHubConnection() {
+  return await canWriteRepo();
+}
+
+function setSyncStatus(status) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  const map = {
+    'no-token': { text: 'Not synced — add a token in settings', cls: '' },
+    'syncing': { text: 'Syncing…', cls: '' },
+    'ok': { text: 'Synced', cls: 'ok' },
+    'error': { text: 'Sync error — check token', cls: 'error' }
+  };
+  const info = map[status] || map['no-token'];
+  el.textContent = info.text;
+  el.className = 'sync-status ' + info.cls;
+}
+
+// ══════════════ SETTINGS SHEET ══════════════
+
+function showSettingsSheet() {
+  document.getElementById('gh-token-input').value = getGitHubToken();
+  const statusEl = document.getElementById('gh-status');
+  statusEl.textContent = getGitHubToken() ? 'Saved — tap Save & Test to verify' : 'Not connected';
+  statusEl.className = 'sheet-status';
+  document.getElementById('settings-overlay').classList.add('visible');
+}
+
+function hideSettingsSheet(e) {
+  if (!e || e.target === document.getElementById('settings-overlay')) {
+    document.getElementById('settings-overlay').classList.remove('visible');
+  }
+}
+
+async function saveGitHubToken() {
+  const token = document.getElementById('gh-token-input').value.trim();
+  setGitHubToken(token);
+  const statusEl = document.getElementById('gh-status');
+
+  if (!token) {
+    statusEl.textContent = 'No token entered';
+    statusEl.className = 'sheet-status';
+    setSyncStatus('no-token');
+    return;
+  }
+
+  statusEl.textContent = 'Testing…';
+  statusEl.className = 'sheet-status';
+
+  const ok = await testGitHubConnection();
+  if (ok) {
+    statusEl.textContent = 'Connected';
+    statusEl.className = 'sheet-status ok';
+    setSyncStatus('ok');
+    await loadFromGitHub();
+    await saveToGitHub();
+  } else {
+    statusEl.textContent = 'Token can\'t write to cleaner-data — give it Contents: Read and write on that repo';
+    statusEl.className = 'sheet-status error';
+    setSyncStatus('error');
+  }
+}
+
+// ══════════════ NAVIGATION ══════════════
+
+function goHome() {
+  document.getElementById('checklist').style.display = 'none';
+  document.getElementById('home').style.display = 'flex';
+  document.getElementById('complete-banner').classList.remove('visible');
+  currentListId = null;
+  renderHome();
+}
+
+// ══════════════ INIT ══════════════
+
+function init() {
+  try {
+    loadState();
+    renderHome();
+    setSyncStatus(getGitHubToken() ? 'syncing' : 'no-token');
+    loadFromGitHub();
+  } catch(e) {
+    document.getElementById('home').innerHTML = '<div style="padding:30px;color:#f44;font-family:sans-serif;font-size:13px"><strong>Error:</strong><br>' + e.message + '<br><br>' + (e.stack || '').replace(/\n/g,'<br>') + '</div>';
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
